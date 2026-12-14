@@ -3,6 +3,7 @@ import type { Components } from 'react-markdown'
 
 import { CodeBlock } from './CodeBlock'
 import { MarkdownImage } from './MarkdownImage'
+import { MarkdownImageCompare, findBeforeAfterPair } from './MarkdownImageCompare'
 import {
   MARKDOWN_BLOCK_FRAME_CLASS,
   MarkdownBlockCopyButton,
@@ -268,6 +269,8 @@ export function createAssistantMarkdownComponents(options?: {
       if (firstChild && firstChild.tagName === 'code') {
         return <>{children}</>
       }
+      const pair = findBeforeAfterPair(node)
+      if (pair) return <MarkdownImageCompare {...pair} />
       return <p className="not-first:mt-2.5" {...props}>{children}</p>
     },
     code(props: any) {

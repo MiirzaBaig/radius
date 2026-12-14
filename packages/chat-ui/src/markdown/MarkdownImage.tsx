@@ -8,23 +8,8 @@ function positiveImageDimension(value: unknown): number | null {
   return Number.isFinite(numeric) && numeric > 0 ? numeric : null
 }
 
-export function MarkdownImage({
-  src,
-  alt,
-  width,
-  height,
-  onLoad,
-  node: _node,
-  ...rest
-}: React.ComponentProps<'img'> & { node?: unknown }) {
+export function useResolvedMarkdownImageSrc(source: string | undefined): string | undefined {
   const { resolveMarkdownImageSrc } = useToolHostContext()
-  const source = typeof src === 'string' ? src : undefined
-  const [previewSource, setPreviewSource] = React.useState<string | null>(null)
-  const [naturalSize, setNaturalSize] = React.useState<{
-    source: string
-    width: number
-    height: number
-  } | null>(null)
   const [resolved, setResolved] = React.useState<{
     source: string
     resolver: typeof resolveMarkdownImageSrc
@@ -43,11 +28,29 @@ export function MarkdownImage({
     return () => { cancelled = true }
   }, [source, resolveMarkdownImageSrc])
 
-  const resolvedSource = !resolveMarkdownImageSrc
-    ? source
-    : resolved?.source === source && resolved?.resolver === resolveMarkdownImageSrc
-      ? resolved.url ?? undefined
-      : undefined
+  if (!resolveMarkdownImageSrc) return source
+  return resolved?.source === source && resolved?.resolver === resolveMarkdownImageSrc
+    ? resolved.url ?? undefined
+    : undefined
+}
+
+export function MarkdownImage({
+  src,
+  alt,
+  width,
+  height,
+  onLoad,
+  node: _node,
+  ...rest
+}: React.ComponentProps<'img'> & { node?: unknown }) {
+  const source = typeof src === 'string' ? src : undefined
+  const resolvedSource = useResolvedMarkdownImageSrc(source)
+  const [previewSource, setPreviewSource] = React.useState<string | null>(null)
+  const [naturalSize, setNaturalSize] = React.useState<{
+    source: string
+    width: number
+    height: number
+  } | null>(null)
   const loadedSize = naturalSize?.source === resolvedSource ? naturalSize : null
   const intrinsicWidth = loadedSize?.width ?? positiveImageDimension(width)
   const intrinsicHeight = loadedSize?.height ?? positiveImageDimension(height)

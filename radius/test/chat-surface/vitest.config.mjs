@@ -65,6 +65,8 @@ export default {
     'radius/test/chat-surface/chat-history-streaming.test.tsx',
     'packages/chat-ui/src/hooks/__tests__/useStreamingDrain*.test.tsx',
     'packages/chat-ui/src/__tests__/streamingDrainController.test.ts',
+    'packages/chat-ui/src/markdown/__tests__/MarkdownImageCompare.test.tsx',
+    'packages/chat-ui/src/markdown/__tests__/imageDiff.test.ts',
     'packages/chat-ui/src/markdown/__tests__/MarkdownMessage.streaming.test.tsx',
     'radius/test/chat-surface/claude-question-ui.test.tsx',
     'radius/test/chat-surface/claude-file-streaming.test.tsx',
