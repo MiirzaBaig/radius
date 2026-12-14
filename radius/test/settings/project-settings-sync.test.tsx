@@ -155,4 +155,37 @@ describe('useProjectSettingsSync', () => {
     expect(sync.settings.git.remote).toBe('up')
     expect(sync.error).toBe('read-only file')
   })
+
+  it('keeps text typed while a failed save reloads from disk', async () => {
+    const { api } = createApi()
+    api.get.mockResolvedValue(snapshotWith('r1', 'origin'))
+    await mount(api)
+
+    const reload = deferred<BrowserShellProjectSettingsResponse>()
+    api.get.mockReturnValueOnce(reload.promise)
+    api.updateLocal
+      .mockResolvedValueOnce({ success: false, error: 'disk full' })
+      .mockResolvedValueOnce(snapshotWith('r2', 'upstream'))
+    await setRemote('up')
+    expect(api.get).toHaveBeenCalledTimes(2)
+
+    await setRemote('upstream')
+    await act(async () => reload.resolve(snapshotWith('r1', 'origin')))
+
+    expect(sync.settings.git.remote).toBe('upstream')
+  })
+
+  it('skips restoring disk values when newer text was typed before the save failed', async () => {
+    const { api } = createApi()
+    api.get.mockResolvedValue(snapshotWith('r1', 'origin'))
+    await mount(api)
+
+    const first = deferred<BrowserShellProjectSettingsResponse>()
+    api.updateLocal.mockReturnValueOnce(first.promise).mockResolvedValueOnce(snapshotWith('r2', 'upstream'))
+    await setRemote('up')
+    await setRemote('upstream')
+    await act(async () => first.resolve({ success: false, error: 'disk full' }))
+
+    expect(sync.settings.git.remote).toBe('upstream')
+  })
 })

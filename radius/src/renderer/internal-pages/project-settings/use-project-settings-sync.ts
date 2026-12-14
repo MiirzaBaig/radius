@@ -22,6 +22,8 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
   const snapshotPathRef = React.useRef<string | null>(null)
   const pendingSavesRef = React.useRef(0)
   const savedRevisionRef = React.useRef<string | null>(null)
+  // counts form edits, so a failed save's recovery can tell whether newer text exists
+  const editCountRef = React.useRef(0)
 
   const applySnapshot = React.useCallback((next: ProjectSettingsSnapshot, keepSettings = false) => {
     snapshotPathRef.current = next.projectPath
@@ -32,9 +34,10 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
     setSettings(next.effective)
   }, [])
 
-  // force: a failed save must put the on-disk values back, even when the disk
-  // revision still matches our last successful save.
-  const load = React.useCallback(async (force = false) => {
+  // recoverEdit: reload after the save of that edit failed. Put the on-disk
+  // values back even when the disk revision still matches our last successful
+  // save, unless the user has typed since; that newer edit saves on its own.
+  const load = React.useCallback(async (recoverEdit?: number) => {
     if (!projectPath) return
     const response = await api.get({ projectPath })
     if (!response.success) {
@@ -42,8 +45,10 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
       return
     }
     // our own saves come back through the change event; keep the form as typed
-    const ownChange = !force && (pendingSavesRef.current > 0 || response.snapshot.revision === savedRevisionRef.current)
-    applySnapshot(response.snapshot, ownChange)
+    const keepForm = recoverEdit !== undefined
+      ? editCountRef.current !== recoverEdit
+      : pendingSavesRef.current > 0 || response.snapshot.revision === savedRevisionRef.current
+    applySnapshot(response.snapshot, keepForm)
   }, [api, applySnapshot, projectPath])
 
   React.useEffect(() => {
@@ -55,7 +60,7 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
     })
   }, [api, load, projectPath])
 
-  const save = React.useCallback(async (next: ProjectSettingsState) => {
+  const save = React.useCallback(async (next: ProjectSettingsState, edit: number) => {
     if (!projectPath) return
     pendingSavesRef.current += 1
     let response: Awaited<ReturnType<ProjectSettingsSyncApi['updateLocal']>>
@@ -65,7 +70,7 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
       pendingSavesRef.current -= 1
     }
     if (!response.success) {
-      await load(true)
+      if (editCountRef.current === edit) await load(edit)
       // after the reload, which resets the error to the snapshot's diagnostics
       setError(response.error)
       return
@@ -78,7 +83,8 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
     const next = updater(settingsRef.current)
     settingsRef.current = next
     setSettings(next)
-    void save(next)
+    editCountRef.current += 1
+    void save(next, editCountRef.current)
   }, [save])
 
   return { applySnapshot, error, setError, settings, snapshot, update }
