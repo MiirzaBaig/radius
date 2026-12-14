@@ -133,5 +133,26 @@ describe('useProjectSettingsSync', () => {
 
     expect(api.get).toHaveBeenCalledTimes(2)
     expect(sync.settings.git.remote).toBe('origin')
+    expect(sync.error).toBe('disk full')
+  })
+
+  it('restores the saved settings when a save fails after an earlier one succeeded', async () => {
+    const { api } = createApi()
+    api.get.mockResolvedValue(snapshotWith('r1', 'origin'))
+    await mount(api)
+
+    api.updateLocal.mockResolvedValueOnce(snapshotWith('r2', 'up'))
+    await setRemote('up')
+    expect(sync.settings.git.remote).toBe('up')
+
+    // the disk still holds the first save, so its revision matches the last saved one
+    api.get.mockResolvedValue(snapshotWith('r2', 'up'))
+    api.updateLocal.mockResolvedValueOnce({ success: false, error: 'read-only file' })
+    await act(async () => {
+      sync.update((previous) => ({ ...previous, git: { ...previous.git, remote: 'upx' } }))
+    })
+
+    expect(sync.settings.git.remote).toBe('up')
+    expect(sync.error).toBe('read-only file')
   })
 })

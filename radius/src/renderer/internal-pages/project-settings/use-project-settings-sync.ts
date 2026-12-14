@@ -32,7 +32,9 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
     setSettings(next.effective)
   }, [])
 
-  const load = React.useCallback(async () => {
+  // force: a failed save must put the on-disk values back, even when the disk
+  // revision still matches our last successful save.
+  const load = React.useCallback(async (force = false) => {
     if (!projectPath) return
     const response = await api.get({ projectPath })
     if (!response.success) {
@@ -40,7 +42,7 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
       return
     }
     // our own saves come back through the change event; keep the form as typed
-    const ownChange = pendingSavesRef.current > 0 || response.snapshot.revision === savedRevisionRef.current
+    const ownChange = !force && (pendingSavesRef.current > 0 || response.snapshot.revision === savedRevisionRef.current)
     applySnapshot(response.snapshot, ownChange)
   }, [api, applySnapshot, projectPath])
 
@@ -63,8 +65,9 @@ export function useProjectSettingsSync(api: ProjectSettingsSyncApi, projectPath:
       pendingSavesRef.current -= 1
     }
     if (!response.success) {
+      await load(true)
+      // after the reload, which resets the error to the snapshot's diagnostics
       setError(response.error)
-      await load()
       return
     }
     savedRevisionRef.current = response.snapshot.revision
