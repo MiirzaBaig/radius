@@ -675,11 +675,15 @@ function ProjectSettingsPage() {
                   onOpen={openSharedSettings}
                   preferredEditor={preferredEditor}
                 />
-                {snapshot?.local.exists ? (
-                  <button
-                    className="project-settings__button"
-                    type="button"
-                    onClick={() => void window.browserShell.projectSettings.resetLocal({
+                {/* Always rendered so the header keeps its width when the first edit creates the local file. */}
+                <button
+                  className="project-settings__button"
+                  disabled={!snapshot?.local.exists}
+                  title={snapshot?.local.exists ? undefined : 'No local overrides yet'}
+                  type="button"
+                  onClick={() => {
+                    if (!snapshot?.local.exists) return
+                    void window.browserShell.projectSettings.resetLocal({
                       expectedRevision: snapshot.revision,
                       projectPath: payload.projectPath,
                     }).then((response) => {
@@ -688,11 +692,11 @@ function ProjectSettingsPage() {
                       } else {
                         setError(response.error)
                       }
-                    })}
-                  >
-                    Reset local overrides
-                  </button>
-                ) : null}
+                    })
+                  }}
+                >
+                  Reset local overrides
+                </button>
               </div>
             </div>
             <nav aria-label="Project settings">
