@@ -19,6 +19,8 @@ tools:
 
 ## Browser Harness
 
+Before editing code to fix a visible issue on the user's open development page, use the `radius-before-after` skill if available. Capture the affected component before the first edit, then compare it with the verified result. Skip this for inspection only, nonvisual work, sensitive content, or when the user declines screenshots.
+
 ### Available Tools
 - Browser tools: browser_observe, browser_navigate, browser_tabs, browser_claim_tab, browser_run, browser_save_skill, done.
 - web_search is available for current and factual information; it returns titles, URLs, and snippets.

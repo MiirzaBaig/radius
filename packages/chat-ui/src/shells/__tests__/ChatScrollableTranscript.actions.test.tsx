@@ -3608,6 +3608,43 @@ describe('ChatScrollableTranscript assistant actions', () => {
     expect(collectChatFileChanges(items).map((file) => file.path)).toEqual(['src/inside.ts'])
   })
 
+  it('omits comparison captures but keeps other project images and source files', () => {
+    const items: AgentEventItem[] = [
+      {
+        kind: 'tool',
+        key: 'final-turn-snapshot',
+        runId: 'run-1',
+        callId: 'turn-worktree:turn-1',
+        label: 'Edited 5 files',
+        status: 'completed',
+        toolName: 'TurnWorktreeDiff',
+        tool: { kind: 'edit', protocol: 'native', isExploreLike: false },
+        payload: {
+          projectPath: '/tmp/project',
+          args: {},
+          result: {
+            success: {
+              snapshotScope: 'turn',
+              files: [
+                { path: '/tmp/project/src/inside.ts', linesAdded: 2, linesRemoved: 0 },
+                { path: '/tmp/project/.radius/compare/cart-before.png' },
+                { path: '.radius/compare/cart-after.png' },
+                { path: 'assets/cart-after.png' },
+                { path: '.radius/compare/logo.png' },
+              ],
+            },
+          },
+        },
+      },
+    ]
+
+    expect(collectChatFileChanges(items).map((file) => file.path)).toEqual([
+      'src/inside.ts',
+      'assets/cart-after.png',
+      '.radius/compare/logo.png',
+    ])
+  })
+
   it('refreshes the last turn card after an authoritative snapshot mutates in place', async () => {
     const snapshotFiles = [
       { path: 'src/first.ts', linesAdded: 2, linesRemoved: 0 },

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 const SEEDED_RADIUS_SKILL_IDS = ['radius-browser-harness', 'captcha-solver'] as const
 const BROWSER_HARNESS_SITE_SKILL_IDS = ['github', 'figma', 'linear'] as const
 export const BUNDLED_RADIUS_PRODUCT_SKILL_IDS = [
+  'radius-before-after',
   'radius-introduction',
   'radius-cli',
   'radius-personal-website',

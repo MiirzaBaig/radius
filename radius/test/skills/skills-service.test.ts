@@ -53,6 +53,7 @@ const DEFAULT_VISIBLE_SKILL_IDS = new Set([
   'figma',
   'github',
   'linear',
+  'radius-before-after',
   'radius-cli',
   'radius-introduction',
   'radius-personal-website',
@@ -425,7 +426,7 @@ test('browser-shell skills service exposes bundled Radius product skills as read
     const runtimeContext = await loadRadiusProductSkillRuntimeContext()
 
     assert.equal(result.success, true)
-    for (const id of ['radius-introduction', 'radius-cli', 'radius-personal-website', 'radius-project-settings', 'radius-tabs-brief', 'radius-workspace-setup']) {
+    for (const id of ['radius-before-after', 'radius-introduction', 'radius-cli', 'radius-personal-website', 'radius-project-settings', 'radius-tabs-brief', 'radius-workspace-setup']) {
       const skill = result.skills?.find((item: { id: string }) => item.id === id)
       assert.equal(skill?.source, 'radius-bundled')
       assert.equal(skill?.readOnly, true)
@@ -556,6 +557,7 @@ test('browser-shell skills service seeds bundled Radius skills into the central 
         'figma',
         'github',
         'linear',
+        'radius-before-after',
         'radius-cli',
         'radius-introduction',
         'radius-personal-website',

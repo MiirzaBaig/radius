@@ -305,6 +305,8 @@ function summarizeFileChanges(tools: ToolItem[]): ChatFileChangeSummaryFile[] {
   const addFile = (file: ChatFileChangeSummaryFile, authoritative: boolean) => {
     const normalizedPath = normalizeChatFileChangePath(file.path, file.projectPath)
     if (!normalizedPath) return
+    // omit the comparison skill's review screenshots
+    if (/^\.radius\/compare\/[^/]+-(before|after)\.png$/i.test(normalizedPath)) return
     const normalizedFile = {
       ...file,
       path: normalizedPath,

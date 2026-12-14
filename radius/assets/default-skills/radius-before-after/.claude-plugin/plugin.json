@@ -1,0 +1,12 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "radius-before-after",
+  "version": "0.1.0",
+  "description": "Capture a visual bug or layout change on an open page before editing and show the verified result in chat.",
+  "author": {
+    "name": "Radius Browser"
+  },
+  "skills": [
+    "./"
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Radius Before and After"
+  short_description: "Capture a visible bug and compare it with the fix"
+  default_prompt: "Capture the affected area before editing, then show the verified fix alongside the original."
