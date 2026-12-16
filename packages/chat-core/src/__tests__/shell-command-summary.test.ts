@@ -35,6 +35,7 @@ describe('shell command summary helpers', () => {
     ['tail -n +5 logs/server.log', 'logs/server.log', 'Reading server.log'],
     ['head -c 200 notes.md', 'notes.md', 'Reading notes.md'],
     ['head -50 src/app.ts', 'src/app.ts', 'Reading app.ts'],
+    ['cat -n 123 other.txt', '123', 'Reading 123'],
   ])('reads the file, not the count, from %s', (command, file, summary) => {
     expect(shellCommandKind(command)).toBe('read')
     expect(fileFromShellReadCommand(command)).toBe(file)

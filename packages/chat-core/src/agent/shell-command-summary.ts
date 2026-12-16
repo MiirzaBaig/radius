@@ -55,9 +55,9 @@ export function unquoteShellToken(value: string | undefined): string {
   return (value ?? '').trim().replace(/^['"]|['"]$/g, '').replace(/[;|]+$/g, '')
 }
 
-// a read command and its flags, including the count after -n or -c,
-// so `head -n 50 file` gives `file` and not `50`
-const READ_COMMAND_FLAGS = String.raw`\b(?:cat|head|tail|less|more)\s+(?:-[nc]\s+[+-]?\d+\s+|-[a-zA-Z0-9]+\s+)*`
+// a read command and its flags. head and tail also take a count after -n or -c,
+// so `head -n 50 file` gives `file` and not `50`. cat -n only numbers lines.
+const READ_COMMAND_FLAGS = String.raw`\b(?:(?:head|tail)\s+(?:-[nc]\s+[+-]?\d+\s+|-[a-zA-Z0-9]+\s+)*|(?:cat|less|more)\s+(?:-[a-zA-Z0-9]+\s+)*)`
 const READ_COMMAND_ARGS = new RegExp(`${READ_COMMAND_FLAGS}(.+)$`)
 const READ_COMMAND_FILE = new RegExp(`${READ_COMMAND_FLAGS}["']?([^"'\\s|>]+)["']?`)
 

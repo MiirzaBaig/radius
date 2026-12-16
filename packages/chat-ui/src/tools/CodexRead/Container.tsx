@@ -41,11 +41,41 @@ function splitWords(segment: string): string[] {
   )
 }
 
-function fileFromSegment(segment: string): string {
-  const [name = '', ...args] = splitWords(segment)
-  const commandName = name.split('/').pop() ?? ''
-  if (!READ_COMMANDS.has(commandName)) return ''
+// split on |, ||, && and ; but not inside quotes, so `sed -n '1p;2p' file` stays whole
+function splitShellSegments(command: string): string[] {
+  const segments: string[] = []
+  let current = ''
+  let quote = ''
+  for (let i = 0; i < command.length; i++) {
+    const char = command[i]
+    if (quote) {
+      if (char === quote) quote = ''
+    } else if (char === "'" || char === '"') {
+      quote = char
+    } else if (char === ';' || char === '|' || (char === '&' && command[i + 1] === '&')) {
+      segments.push(current)
+      current = ''
+      if (command[i + 1] === char) i++
+      continue
+    }
+    current += char
+  }
+  segments.push(current)
+  return segments
+}
 
+function commandBaseName(word: string): string {
+  return word.split('/').pop() ?? ''
+}
+
+function fileFromSegment(segment: string): string {
+  const words = splitWords(segment)
+  // the read can follow a prefix like `command` or `env LC_ALL=C`, same as the router allows
+  const commandIndex = words.findIndex((word) => READ_COMMANDS.has(commandBaseName(word)))
+  if (commandIndex === -1) return ''
+
+  const commandName = commandBaseName(words[commandIndex])
+  const args = words.slice(commandIndex + 1)
   const valueFlags = FLAGS_WITH_VALUE[commandName]
   // sed takes its script as the first word unless -e or -f gave it
   let skipScript = commandName === 'sed' && !args.some((arg) => arg === '-e' || arg === '-f')
@@ -69,7 +99,7 @@ function fileFromSegment(segment: string): string {
 
 function extractFileFromCommand(command: string): string {
   // for `nl -ba file | sed -n '1,40p'` or `a && b`, use the first part that names a file
-  for (const segment of extractInnerCommand(command).split(/\s*(?:&&|\|\||;|\|)\s*/)) {
+  for (const segment of splitShellSegments(extractInnerCommand(command))) {
     const file = fileFromSegment(segment)
     if (file) return file
   }

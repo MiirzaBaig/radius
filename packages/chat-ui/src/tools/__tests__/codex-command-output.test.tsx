@@ -112,6 +112,9 @@ it.each([
   ['head -c 200 notes.md', 'Readnotes.md1 line'],
   ["sed -n -e '5,9p' src/util.ts", 'Readutil.ts1 line'],
   ['cat README.md', 'ReadREADME.md1 line'],
+  ["sed -n '1p;2p' src/app.ts", 'Readapp.ts1 line'],
+  ['command cat README.md', 'ReadREADME.md1 line'],
+  ['env LC_ALL=C cat README.md', 'ReadREADME.md1 line'],
 ])('read card names the file for %s', async (command, label) => {
   const container = document.createElement('div')
   const root = createRoot(container)
