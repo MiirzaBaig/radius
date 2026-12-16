@@ -29,10 +29,12 @@ function filterSandboxNoise(output: string): string {
 const READ_COMMANDS: ReadonlySet<string> = new Set(['cat', 'head', 'tail', 'less', 'more', 'nl', 'sed'])
 // flags whose value is the next word, e.g. the 50 in `head -n 50 file`
 const FLAGS_WITH_VALUE: Partial<Record<string, ReadonlySet<string>>> = {
-  head: new Set(['-n', '-c']),
-  tail: new Set(['-n', '-c']),
+  head: new Set(['-n', '-c', '--lines', '--bytes']),
+  tail: new Set(['-n', '-c', '--lines', '--bytes']),
   sed: new Set(['-e', '-f']),
 }
+
+const OUTPUT_REDIRECT = /^(?:\d*|&)>/
 
 function splitWords(segment: string): string[] {
   return Array.from(
@@ -83,6 +85,15 @@ function fileFromSegment(segment: string): string {
     const arg = args[i]
     if (valueFlags?.has(arg)) {
       i++
+      continue
+    }
+    // heredoc or herestring: the input is inline text, not a file
+    if (arg.startsWith('<<')) return ''
+    if (arg === '<') return args[i + 1] ?? ''
+    if (arg.startsWith('<')) return arg.slice(1)
+    // output redirects (`>`, `2>`, `&>`, `2>&1`) never name the file being read
+    if (OUTPUT_REDIRECT.test(arg)) {
+      if (/^(?:\d*|&)>>?$/.test(arg)) i++
       continue
     }
     // a lone `-` means stdin, so there is no file to show
