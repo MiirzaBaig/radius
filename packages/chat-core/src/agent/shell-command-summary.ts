@@ -55,6 +55,12 @@ export function unquoteShellToken(value: string | undefined): string {
   return (value ?? '').trim().replace(/^['"]|['"]$/g, '').replace(/[;|]+$/g, '')
 }
 
+// a read command and its flags, including the count after -n or -c,
+// so `head -n 50 file` gives `file` and not `50`
+const READ_COMMAND_FLAGS = String.raw`\b(?:cat|head|tail|less|more)\s+(?:-[nc]\s+[+-]?\d+\s+|-[a-zA-Z0-9]+\s+)*`
+const READ_COMMAND_ARGS = new RegExp(`${READ_COMMAND_FLAGS}(.+)$`)
+const READ_COMMAND_FILE = new RegExp(`${READ_COMMAND_FLAGS}["']?([^"'\\s|>]+)["']?`)
+
 function containsShellSedCommand(inner: string): boolean {
   return /(?:^|\|\s*|&&\s*|;\s*)sed\b/.test(inner)
 }
@@ -82,7 +88,7 @@ export function fileFromShellReadCommand(command: string): string {
   if (containsShellSedCommand(inner)) return ''
   const nlMatch = inner.match(/\bnl\s+(?:-[^\s]+\s+)*(?:"([^"]+)"|'([^']+)'|([^\s|<>]+))/)
   if (nlMatch) return unquoteShellToken(nlMatch[1] ?? nlMatch[2] ?? nlMatch[3])
-  const readMatch = inner.match(/\b(?:cat|head|tail|less|more)\s+(?:-[a-zA-Z0-9]+\s+)*(.+)$/)
+  const readMatch = inner.match(READ_COMMAND_ARGS)
   if (!readMatch) return ''
   const args = readMatch[1].trim().split(/\s+/)
   return unquoteShellToken(args.find((arg) => !arg.startsWith('-') && !arg.startsWith('<<')))
@@ -99,7 +105,7 @@ export function summarizeShellCommand(command: string): string {
   const nlMatch = inner.match(/\bnl\s+(?:-[^\s]+\s+)*(?:"([^"]+)"|'([^']+)'|([^\s|<>]+))/)
   if (nlMatch) return `Reading ${basenameFromPath(nlMatch[1] ?? nlMatch[2] ?? nlMatch[3] ?? '')}`
 
-  const readMatch = inner.match(/\b(?:cat|head|tail|less|more)\s+(?:-[a-zA-Z0-9]+\s+)*["']?([^"'\s|>]+)["']?/)
+  const readMatch = inner.match(READ_COMMAND_FILE)
   if (readMatch && !readMatch[1].startsWith('<<')) return `Reading ${basenameFromPath(readMatch[1])}`
 
   if (/^\s*(ls|tree|pwd)\b/.test(inner)) return 'Listing files'

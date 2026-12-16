@@ -30,6 +30,17 @@ describe('shell command summary helpers', () => {
     expect(summarizeShellCommand(command)).toBe('Reading SharedInterleavedExploreView.tsx')
   })
 
+  it.each([
+    ['head -n 20 src/app.ts', 'src/app.ts', 'Reading app.ts'],
+    ['tail -n +5 logs/server.log', 'logs/server.log', 'Reading server.log'],
+    ['head -c 200 notes.md', 'notes.md', 'Reading notes.md'],
+    ['head -50 src/app.ts', 'src/app.ts', 'Reading app.ts'],
+  ])('reads the file, not the count, from %s', (command, file, summary) => {
+    expect(shellCommandKind(command)).toBe('read')
+    expect(fileFromShellReadCommand(command)).toBe(file)
+    expect(summarizeShellCommand(command)).toBe(summary)
+  })
+
   it('extracts common command args and path args from tool payloads', () => {
     expect(shellArgCommand({ command: 'pnpm test' })).toBe('pnpm test')
     expect(shellArgCommand({ cmd: 'npm run build' })).toBe('npm run build')

@@ -26,20 +26,53 @@ function filterSandboxNoise(output: string): string {
   return filtered.replace(/\n{3,}/g, '\n\n').trim()
 }
 
-function extractFileFromCommand(command: string): string {
-  const inner = extractInnerCommand(command)
+const READ_COMMANDS: ReadonlySet<string> = new Set(['cat', 'head', 'tail', 'less', 'more', 'nl', 'sed'])
+// flags whose value is the next word, e.g. the 50 in `head -n 50 file`
+const FLAGS_WITH_VALUE: Partial<Record<string, ReadonlySet<string>>> = {
+  head: new Set(['-n', '-c']),
+  tail: new Set(['-n', '-c']),
+  sed: new Set(['-e', '-f']),
+}
 
-  const sedMatch = inner.match(/\bsed\s+-n\s+['"][^'"]+['"]\s+(.+)$/)
-  if (sedMatch) return sedMatch[1].trim()
+function splitWords(segment: string): string[] {
+  return Array.from(
+    segment.matchAll(/'([^']*)'|"([^"]*)"|(\S+)/g),
+    (match) => match[1] ?? match[2] ?? match[3],
+  )
+}
 
-  const readMatch = inner.match(/\b(?:cat|head|tail|less|more)\s+(?:-[a-zA-Z0-9]+\s+)*(.+)$/)
-  if (readMatch) {
-    const args = readMatch[1].trim().split(/\s+/)
-    for (const arg of args) {
-      if (!arg.startsWith('-')) return arg
+function fileFromSegment(segment: string): string {
+  const [name = '', ...args] = splitWords(segment)
+  const commandName = name.split('/').pop() ?? ''
+  if (!READ_COMMANDS.has(commandName)) return ''
+
+  const valueFlags = FLAGS_WITH_VALUE[commandName]
+  // sed takes its script as the first word unless -e or -f gave it
+  let skipScript = commandName === 'sed' && !args.some((arg) => arg === '-e' || arg === '-f')
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i]
+    if (valueFlags?.has(arg)) {
+      i++
+      continue
     }
+    // a lone `-` means stdin, so there is no file to show
+    if (arg === '-') return ''
+    if (arg.startsWith('-')) continue
+    if (skipScript) {
+      skipScript = false
+      continue
+    }
+    return arg
   }
+  return ''
+}
 
+function extractFileFromCommand(command: string): string {
+  // for `nl -ba file | sed -n '1,40p'` or `a && b`, use the first part that names a file
+  for (const segment of extractInnerCommand(command).split(/\s*(?:&&|\|\||;|\|)\s*/)) {
+    const file = fileFromSegment(segment)
+    if (file) return file
+  }
   return ''
 }
 
