@@ -2,15 +2,9 @@ import * as React from 'react'
 
 import { ToolDisclosureView } from '../../ToolDisclosureView'
 import { ChatPathIcon } from '../../components/ChatPathIcon'
-import type { ToolItem } from '@inspector/chat-core'
+import { stripShellWrapper, type ToolItem } from '@inspector/chat-core'
 import { getDirectoryName } from '../helpers'
 import { useToolHostContext } from '../ToolHostContext'
-
-function extractInnerCommand(command: string): string {
-  const shellWrapperMatch = command.match(/(?:\/bin\/(?:zsh|bash|sh)|zsh|bash|sh)\s+(?:-[a-z]+\s+)*['"]?(.+?)['"]?$/)
-  if (shellWrapperMatch) return shellWrapperMatch[1].trim()
-  return command.trim()
-}
 
 function filterSandboxNoise(output: string): string {
   if (!output) return output
@@ -27,7 +21,7 @@ function filterSandboxNoise(output: string): string {
 }
 
 function extractPathFromCommand(command: string, cwd?: string): string {
-  const inner = extractInnerCommand(command)
+  const inner = stripShellWrapper(command)
   if (/^\s*pwd\s*$/.test(inner)) return cwd ?? '.'
   const lsMatch = inner.match(/\bls\s+(?:-[a-zA-Z]+\s+)*(.+)$/)
   if (lsMatch) return lsMatch[1].trim()
@@ -88,11 +82,11 @@ export const CodexLsTool: React.FC<{ item: ToolItem; payload: any }> = ({ item, 
   const path = extractPathFromCommand(command, cwd)
   const directoryName = getDirectoryName(path)
 
-  const classify = /(?:^|;)\s*ls\s+(?:-[A-Za-z]+\s+)*-[A-Za-z]*F[A-Za-z]*(?=\s|$)/u.test(extractInnerCommand(command))
+  const classify = /(?:^|;)\s*ls\s+(?:-[A-Za-z]+\s+)*-[A-Za-z]*F[A-Za-z]*(?=\s|$)/u.test(stripShellWrapper(command))
   const files = parseLsOutput(output, classify)
   const totalFiles = files.length
 
-  const inner = extractInnerCommand(command)
+  const inner = stripShellWrapper(command)
   const isPwd = /^\s*pwd\s*$/.test(inner)
   const isFind = /\bfind\b/.test(inner)
 
