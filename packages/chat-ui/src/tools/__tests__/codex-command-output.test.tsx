@@ -131,3 +131,31 @@ it.each([
     act(() => root.unmount())
   }
 })
+
+it('read card uses the path codex sends before parsing the command', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  const args = { command: "sed -n '1,40p' \"$(git ls-files | head -1)\"", path: '/repo/src/app.ts' }
+  try {
+    await act(async () => root.render(
+      <CodexReadTool item={item} payload={{ args, result: { success: { stdout: 'one line' } } }} />,
+    ))
+    expect(container.textContent).toBe('Readapp.tslines 1-40')
+  } finally {
+    act(() => root.unmount())
+  }
+})
+
+it('search card uses the query codex sends before parsing the command', async () => {
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  const args = { command: 'rg -n "$(cat pattern.txt)" src', query: 'needle' }
+  try {
+    await act(async () => root.render(
+      <CodexSearchTool item={item} payload={{ args, result: { success: { stdout: 'src/a.ts:1:needle\n' } } }} />,
+    ))
+    expect(container.textContent).toContain('"needle"')
+  } finally {
+    act(() => root.unmount())
+  }
+})

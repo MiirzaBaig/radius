@@ -1,7 +1,7 @@
 import * as React from 'react'
 
 import { ReadToolPresentation as ReadToolView } from '../Read'
-import type { ToolItem } from '@inspector/chat-core'
+import { shellArgPath, type ToolItem } from '@inspector/chat-core'
 import { getFileName } from '../helpers'
 import { isMemoryFilePath } from '../../helpers/memoryDisplay'
 import { useToolHostContext } from '../ToolHostContext'
@@ -150,7 +150,8 @@ export const CodexReadTool: React.FC<{ item: ToolItem; payload: any }> = ({ item
   // Completion can restore an early prefix omitted from output deltas.
   const rawOutput = active ? streamingOutput : (result?.stdout ?? streamingOutput)
   const output = filterSandboxNoise(rawOutput)
-  const filePath = extractFileFromCommand(command)
+  // codex sends the path it read, so the command is only parsed as a fallback
+  const filePath = shellArgPath(args) ?? extractFileFromCommand(command)
   const isMemoryRead = isMemoryFilePath(filePath) || isMemoryFilePath(command)
   const fileName = isMemoryRead ? 'memory' : getFileName(filePath) || 'file'
   const lineRange = extractLineRange(command)

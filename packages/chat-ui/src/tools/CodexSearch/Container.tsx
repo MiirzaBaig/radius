@@ -46,7 +46,8 @@ export const CodexSearchTool: React.FC<{ item: ToolItem; payload: CodexSearchPay
   const error = result?.error
 
   const command = success?.command ?? args?.command ?? ''
-  const pattern = extractSearchPattern(command)
+  // codex sends the query it searched for, so the command is only parsed as a fallback
+  const pattern = args?.query ?? extractSearchPattern(command)
 
   const output = React.useMemo(() => {
     const streamingOutput = payload?.streamingOutput ?? ''

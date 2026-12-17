@@ -96,7 +96,7 @@ export function isCodexReadCommand(payload?: unknown): boolean {
 }
 
 export interface CodexSearchPayloadShape {
-  args?: { command?: string; cwd?: string }
+  args?: { command?: string; cwd?: string; query?: string }
   result?: {
     success?: { command?: string; stdout?: string; stderr?: string; exitCode?: number }
     error?: string
