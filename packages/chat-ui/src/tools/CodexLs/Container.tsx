@@ -30,6 +30,21 @@ function extractPathFromCommand(command: string, cwd?: string): string {
   return cwd ?? '.'
 }
 
+// True when an `ls` segment passes -F in its leading short-flag tokens.
+// Token-based rather than one regex, which backtracks polynomially on input
+// like `ls -FFFF...` (CodeQL js/polynomial-redos).
+function lsUsesClassifyFlag(inner: string): boolean {
+  return inner.split(';').some((segment) => {
+    const tokens = segment.trim().split(/\s+/u)
+    if (tokens[0] !== 'ls') return false
+    for (const token of tokens.slice(1)) {
+      if (!/^-[A-Za-z]+$/u.test(token)) return false
+      if (token.includes('F')) return true
+    }
+    return false
+  })
+}
+
 interface FileEntry {
   name: string
   isDirectory: boolean
@@ -82,7 +97,7 @@ export const CodexLsTool: React.FC<{ item: ToolItem; payload: any }> = ({ item, 
   const path = extractPathFromCommand(command, cwd)
   const directoryName = getDirectoryName(path)
 
-  const classify = /(?:^|;)\s*ls\s+(?:-[A-Za-z]+\s+)*-[A-Za-z]*F[A-Za-z]*(?=\s|$)/u.test(stripShellWrapper(command))
+  const classify = lsUsesClassifyFlag(stripShellWrapper(command))
   const files = parseLsOutput(output, classify)
   const totalFiles = files.length
 
