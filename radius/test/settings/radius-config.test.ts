@@ -225,11 +225,15 @@ test('watcher publishes manual edits and diagnostics without publishing invalid 
     const timer = setTimeout(() => { unsubscribe(); reject(new Error('no config change event')) }, 3000)
     const unsubscribe = file.subscribe(() => { clearTimeout(timer); unsubscribe(); resolve() })
   })
-  let changed = event()
-  writeFileSync(file.path, '[appearance]\ntheme = "dark"\n')
-  await changed
+  // on macOS fs.watch starts listening a moment after it returns, so a write made
+  // right away can be missed under load. retry the first write with new content.
+  for (let attempt = 1; ; attempt++) {
+    const first = event()
+    writeFileSync(file.path, `# attempt ${attempt}\n[appearance]\ntheme = "dark"\n`)
+    try { await first; break } catch (error) { if (attempt === 3) throw error }
+  }
   assert.equal(file.read().appearance?.theme, 'dark')
-  changed = event()
+  const changed = event()
   writeFileSync(file.path, '[appearance]\ntheme = "invalid"\n')
   await changed
   assert.equal(file.read().appearance?.theme, 'dark')
