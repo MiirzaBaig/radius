@@ -27,7 +27,7 @@ Two files are excluded because they fail today:
 - `tools/` — three TypeScript helpers, each documenting its own arguments at the
   top of the file: `bench.ts`, `replay-fixture.ts` and `snapshot-prompt.ts`.
 - `extractors/`, `fetchers/`, `pdf/`, `cache/`, `phase-1/`,
-  `phase-2/`, `prompt-builder/`, `reader/`, `sources/`, `tool-allowlist/` — the
+  `phase-2/`, `prompt-builder/`, `reader/`, `sources/` — the
   slices the suite is organised by.
 
 ## Tools

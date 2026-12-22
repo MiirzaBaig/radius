@@ -3,9 +3,8 @@
  * naming so the failure-signature table in the iteration skill stays
  * portable across forks.
  *
- * Defaults are conservative: generic extraction + cache + budgeting are
- * on by default; site integrations and the agent tool stay opt-in until
- * we've battle-tested per provider.
+ * Defaults: generic extraction, the site extractors, cache and prefetch
+ * are on.
  */
 
 export interface TabContextFeatureFlags {
@@ -17,8 +16,6 @@ export interface TabContextFeatureFlags {
   'tab-context-google-serp': boolean
   'tab-context-cache': boolean
   'tab-context-prefetch': boolean
-  /** Glob patterns the fetch_web_content tool will accept. */
-  'allowed_fetch_web_content_url_patterns': readonly string[]
 }
 
 const DEFAULTS: TabContextFeatureFlags = {
@@ -31,13 +28,6 @@ const DEFAULTS: TabContextFeatureFlags = {
   'tab-context-google-serp': true,
   'tab-context-cache': true,
   'tab-context-prefetch': true,
-  'allowed_fetch_web_content_url_patterns': [
-    'https://*.wikipedia.org/*',
-    'https://github.com/*',
-    'https://stackoverflow.com/*',
-    'https://docs.python.org/*',
-    'https://developer.mozilla.org/*',
-  ],
 }
 
 let current: TabContextFeatureFlags = { ...DEFAULTS }

@@ -18,8 +18,6 @@ export type TelemetryEventName =
   | 'inspector.tab-context.ocr.success'
   | 'inspector.tab-context.ocr.memory_pressure_abort'
   | 'inspector.tab-context.tokenizer.budget'
-  | 'inspector.tab-context.tool.fetch_web_content'
-  | 'inspector.tab-context.tool.allowlist_miss'
   | 'inspector.tab-context.error.contentAccessedMoreThanOnceWithRefreshModeNone'
   | 'inspector.tab-context.error.excessiveHTMLPayload'
   | 'inspector.tab-context.error.tabClosedDuringFetch'
