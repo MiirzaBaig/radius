@@ -11,13 +11,11 @@ import {
 } from '../../../src/main/lib/content-fetch/feature-flags.ts'
 import '../../../src/main/lib/content-fetch/extractors/index.ts'
 
-test('feature-flag defaults: phase 2 site extractors on, phase 3+ integrations off', () => {
+test('feature-flag defaults: site extractors on', () => {
   resetTabContextFlags()
   assert.equal(getTabContextFlag('tab-context-generic'), true)
   assert.equal(getTabContextFlag('tab-context-github'), true)
   assert.equal(getTabContextFlag('tab-context-notion'), true)
-  assert.equal(getTabContextFlag('tab-context-google-docs'), false)
-  assert.equal(getTabContextFlag('tab-context-canvas'), false)
 })
 
 test('flipping a site flag off causes pickExtractor to fall through to generic', () => {

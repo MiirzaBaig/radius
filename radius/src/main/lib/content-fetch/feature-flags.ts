@@ -15,11 +15,6 @@ export interface TabContextFeatureFlags {
   'tab-context-reddit': boolean
   'tab-context-linkedin': boolean
   'tab-context-google-serp': boolean
-  'tab-context-youtube-transcript': boolean
-  'tab-context-google-docs': boolean
-  'tab-context-google-sheets': boolean
-  'tab-context-google-slides': boolean
-  'tab-context-canvas': boolean
   'tab-context-cache': boolean
   'tab-context-prefetch': boolean
   /** Glob patterns the fetch_web_content tool will accept. */
@@ -34,12 +29,6 @@ const DEFAULTS: TabContextFeatureFlags = {
   'tab-context-reddit': true,
   'tab-context-linkedin': true,
   'tab-context-google-serp': true,
-  // Phase 3+ integrations stay off by default until battle-tested.
-  'tab-context-youtube-transcript': false,
-  'tab-context-google-docs': false,
-  'tab-context-google-sheets': false,
-  'tab-context-google-slides': false,
-  'tab-context-canvas': false,
   'tab-context-cache': true,
   'tab-context-prefetch': true,
   'allowed_fetch_web_content_url_patterns': [
